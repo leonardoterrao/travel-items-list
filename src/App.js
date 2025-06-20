@@ -5,12 +5,10 @@ export default function App() {
 
   function handleAddItems(item) {
     setItems((items) => [...items, item]);
-    console.log("Item added:", item);
   }
 
   function handleDeleteItem(id) {
     setItems((items) => items.filter((item) => item.id !== id));
-    console.log("Item deleted:", id);
   }
 
   function handleTogglePacked(id) {
@@ -30,7 +28,7 @@ export default function App() {
         onDeleteItem={handleDeleteItem}
         onToggleItem={handleTogglePacked}
       />
-      <Stats />
+      <Stats items={items} />
     </div>
   );
 }
@@ -49,7 +47,6 @@ function Form({ onAddItems }) {
     if (!description) return;
 
     const newItem = { description, quantity, packed: false, id: Date.now() };
-    console.log(newItem);
 
     onAddItems(newItem);
 
@@ -114,10 +111,27 @@ function Item({ item, onDeleteItem, onToggleItem }) {
   );
 }
 
-function Stats() {
+function Stats({ items }) {
+  if (!items.length)
+    return (
+      <p className="stats">
+        <em>Start adding some items to your packing list! 🏕️</em>
+      </p>
+    );
+
+  var totalItems = items.length;
+  var totalPackedItems = items.filter((item) => item.packed).length;
+  var percentage = totalItems
+    ? Math.round((totalPackedItems / totalItems) * 100)
+    : 0;
+
   return (
     <footer className="stats">
-      <em>🎒 You have X items on your list, and you already packaged S (X%)</em>
+      <em>
+        {percentage === 100
+          ? "You got everything packed! 🎉"
+          : `🎒 You have ${totalItems} items on your list, and you already packed ${totalPackedItems} (${percentage}%)`}
+      </em>
     </footer>
   );
 }
